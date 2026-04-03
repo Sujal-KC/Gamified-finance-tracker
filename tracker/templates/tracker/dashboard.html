@@ -1,0 +1,507 @@
+{% extends "tracker/base.html" %}
+{% load math_filters %}
+{% load date_filters %}
+
+{% block content %}
+<style>
+.dashboard-container {
+    background: linear-gradient(135deg, #a8c6ea, #d0e1f9); /* darker than before */
+    min-height: 100vh;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    border-radius: 28px;
+}
+
+/* Welcome Header */
+.dashboard-container h1 {
+    text-align: center;
+    font-size: 32px;
+    color: #0d47a1; 
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.action-buttons a {
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    transition: all 0.3s;
+}
+
+.action-buttons a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* Month Selector */
+.month-selector {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.month-selector select, .month-selector button {
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin: 0 5px;
+}
+
+/* Summary Cards */
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    flex: 1 1 30%;
+    background: #dbe9f9;
+    border-radius: 16px;
+    padding: 25px 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+.summary-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #1e88e5;
+}
+
+.summary-card p {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Progress Bar Section */
+.progress-section {
+    background: #dbe9f9;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.progress-section h3 {
+    color: #1565c0;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.progress-container {
+    background: #c4def6;
+    border-radius: 12px;
+    height: 18px;
+    margin: 12px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #1e88e5;
+    border-radius: 12px;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    background: #f0f7ff;
+}
+
+th {
+    background: #1565c0;
+    color: #fff;
+    font-weight: 600;
+    padding: 12px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    font-size: 15px;
+    color: #37474f;
+}
+
+tr:nth-child(even) {
+    background: #d0e1f9;
+}
+
+tr:hover {
+    background: #b3d1f2;
+    transform: translateY(-1px);
+}
+
+/* Action Buttons in Table */
+.table-actions a {
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 3px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.table-actions a.edit {
+    background: #1e88e5;
+}
+
+.table-actions a.edit:hover {
+    background: #1565c0;
+}
+
+.table-actions a.delete {
+    background: #ef5350;
+}
+
+.table-actions a.delete:hover {
+    background: #e53935;
+}
+
+/* Achievements Card */
+.achievements {
+    background: #91b8e0;
+    padding: 15px 20px;  
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    margin-bottom: 40px;
+    max-height: 200px;     
+    overflow-y: auto;      
+}
+
+.achievements h2 {
+    font-size: 20px;
+    color: #0d47a1;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.achievements ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.achievements li {
+    background: #ffffff;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #0d47a1;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.achievements li:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+/* Footer Buttons */
+.dashboard-footer {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.dashboard-footer a {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    transition: all 0.3s;
+}
+
+.dashboard-footer a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.budget-alert {
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    border: 1px solid;
+    animation: slideDown 0.4s ease;
+}
+
+/* WARNING (80–89%) */
+.budget-alert.warning {
+    background: #fff7ed;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+/* CRITICAL (90%+) */
+.budget-alert.danger {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+}
+
+/* DARK MODE SUPPORT */
+body.dark .budget-alert.warning {
+    background: #422006;
+    color: #fde68a;
+}
+
+body.dark .budget-alert.danger {
+    background: #450a0a;
+    color: #fecaca;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Messages Popups */
+#messages-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+.message {
+    padding: 12px 18px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    opacity: 0.95;
+    min-width: 200px;
+}
+.success { background-color: #4caf50; }
+.error { background-color: #f44336; }
+.info { background-color: #2196f3; }
+.warning { background-color: #ff9800; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .summary-cards { flex-direction: column; }
+    .summary-card { flex: 1 1 100%; }
+    .action-buttons { flex-direction: column; gap: 15px; }
+}
+</style>
+
+{% if spent_percent >= 80 %}
+<div class="budget-alert 
+    {% if spent_percent >= 90 %}danger{% else %}warning{% endif %}">
+    
+    <strong>
+        {% if spent_percent >= 90 %}
+            🚨 Budget Critical!
+        {% else %}
+            ⚠️ Budget Running Low
+        {% endif %}
+    </strong>
+
+    <p style="margin-top:6px;">
+        You’ve used <b>{{ spent_percent }}%</b> of your monthly budget.
+        {% if spent_percent >= 90 %}
+            Slow down to avoid overspending.
+        {% else %}
+            Spend carefully for the rest of the month.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+<div class="dashboard-container">
+
+    <h1>Welcome, {{ request.user.username }}! 👋</h1>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'set_income' %}">➕ Set Monthly Income</a>
+        <a href="{% url 'add_expense' %}">➕ Add Expense</a>
+        <a href="{% url 'monthly_summary' %}">📊 Monthly Summary</a>
+        <a href="{% url 'leaderboard' %}">🏆 Leaderboard</a>
+    </div>
+
+    <!-- Month Selector -->
+    <div class="month-selector">
+        <form method="get">
+            <select name="month">
+                {% for m in months %}
+                    <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m|get_month_name }}</option>
+                {% endfor %}
+            </select>
+            <select name="year">
+                {% for y in 2023|to_year_range %}
+                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">View</button>
+        </form>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card">
+            <h3>Monthly Income</h3>
+            <p>{{ monthly_income }}</p>
+        </div>
+        <div class="summary-card">
+            <h3>Total Expense</h3>
+            <p>{{ total_expense }}</p>
+        </div>
+        <div class="summary-card">
+            <h3>{% if savings >= 0 %}Savings{% else %}Loss{% endif %}</h3>
+            <p>{{ savings }}</p>
+        </div>
+    </div>
+
+    <!-- Progress Bar Section -->
+    {% if monthly_income > 0 %}
+    <div class="progress-section">
+        <h3>Budget Used</h3>
+        <div class="progress-container">
+            <div class="progress-bar" style="width: {{ spent_percent }}%"></div>
+        </div>
+        <p>{{ spent_percent }}% of income spent</p>
+    </div>
+    {% endif %}
+
+    <!-- Recent Transactions Table -->
+    <h2>Recent Transactions</h2>
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Note</th>
+        </tr>
+        {% for expense in recent_transactions %}
+        <tr>
+            <td>{{ expense.date }}</td>
+            <td>{{ expense.category }}</td>
+            <td>{{ expense.amount }}</td>
+            <td>{{ expense.note }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No recent transactions.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Expenses Table -->
+    <h2>Your Expenses</h2>
+    <table>
+        <tr>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Note</th>
+            <th>Actions</th>
+        </tr>
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense.amount }}</td>
+            <td>{{ expense.category }}</td>
+            <td>{{ expense.date }}</td>
+            <td>{{ expense.note }}</td>
+            <td class="table-actions">
+                <a class="edit" href="{% url 'edit_expense' expense.id %}">Edit</a>
+                <a class="delete" href="{% url 'delete_expense' expense.id %}">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No expenses yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Achievements Card -->
+    <div class="achievements">
+        <h2>Achievements 🏅</h2>
+        <ul>
+            {% for ua in request.user.userachievement_set.all %}
+                <li>{{ ua.achievement.name }}</li>
+            {% empty %}
+                <li>No achievements yet. Keep saving!</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Footer / Links -->
+    <div class="dashboard-footer">
+        <a href="{% url 'monthly_summary' %}">📊 Monthly Summary</a>
+        <a href="{% url 'leaderboard' %}">🏆 Leaderboard</a>
+    </div>
+
+    <!-- Messages Popups -->
+    {% if messages %}
+    <div id="messages-container">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const messages = document.querySelectorAll('#messages-container .message');
+messages.forEach(msg => {
+    setTimeout(() => {
+        msg.style.transition = "opacity 1s, transform 1s";
+        msg.style.opacity = 0;
+        msg.style.transform = "translateX(100%)";
+    }, 4000);
+});
+</script>
+
+{% endblock %}

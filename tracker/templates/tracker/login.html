@@ -1,0 +1,131 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+    /* Center the login card with full background */
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; /* Full viewport height */
+        width: 100%;
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        box-sizing: border-box;
+        border-radius: 30px;
+    }
+
+    /* Card style for login */
+    .login-card {
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 15px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        width: 350px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .login-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .login-card h2 {
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 28px;
+    }
+
+    .login-card p.error {
+        color: #e74c3c;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    /* Input fields */
+    .login-card input[type="text"],
+    .login-card input[type="password"] {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .login-card input[type="text"]:focus,
+    .login-card input[type="password"]:focus {
+        border-color: #2575fc;
+    }
+
+    /* Button styling */
+    .login-card button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 8px;
+        background: #2575fc;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    .login-card button:hover {
+        background: #6a11cb;
+        transform: scale(1.05);
+    }
+
+    /* Gamified accent */
+    .login-card .emoji {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    /* Small link under form */
+    .login-card .register-link {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .login-card .register-link a {
+        color: #2575fc;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+
+    .login-card .register-link a:hover {
+        color: #6a11cb;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="emoji">💰</div>
+        <h2>Login</h2>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="register-link">
+            Don't have an account?
+            <a href="{% url 'register' %}">Register Now</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

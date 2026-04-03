@@ -1,0 +1,111 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+    /* Full-page gradient background */
+    .income-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        width: 100%;
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        box-sizing: border-box;
+        border-radius: 28px;
+    }
+
+    /* Card style */
+    .income-card {
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 15px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        width: 400px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .income-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .income-card h2 {
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 28px;
+    }
+
+    /* Input styling */
+    .income-card input[type="number"] {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .income-card input[type="number"]:focus {
+        border-color: #2575fc;
+    }
+
+    /* Button styling */
+    .income-card button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 8px;
+        background: #2575fc;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    .income-card button:hover {
+        background: #6a11cb;
+        transform: scale(1.05);
+    }
+
+    /* Back link styling */
+    .income-card .back-link {
+        margin-top: 20px;
+        display: inline-block;
+        font-size: 14px;
+        color: #555;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .income-card .back-link:hover {
+        color: #2575fc;
+    }
+
+    /* Gamified accent */
+    .income-card .emoji {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="income-container">
+    <div class="income-card">
+        <div class="emoji">💵</div>
+        <h2>Set Monthly Income</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="number" step="0.01" name="amount" placeholder="Enter your monthly income" required>
+            <button type="submit">Save Income</button>
+        </form>
+
+        <a class="back-link" href="{% url 'dashboard' %}">⬅ Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

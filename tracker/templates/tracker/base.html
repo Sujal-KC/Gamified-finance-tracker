@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Finance Tracker{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* THEME VARIABLES */
+        :root {
+            --bg: #ffffff;
+            --text: #1f2937;
+            --primary: #4f46e5;
+            --primary-soft: #eef2ff;
+            --card: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body.dark {
+            --bg: #0f172a;
+            --text: #e5e7eb;
+            --primary: #818cf8;
+            --primary-soft: #1e293b;
+            --card: #020617;
+            --border: #1e293b;
+        }
+
+        /* GLOBAL*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin: auto;
+        }
+
+        /* NAVBAR*/
+        nav {
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+        }
+
+        .logo {
+           font-weight: 700;
+           font-size: 18px;
+           color: var(--primary);
+           display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+
+       .logo:hover {
+            opacity: 0.85;
+        }
+
+        .nav-links ul {
+            display: flex;
+            gap: 18px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            font-size: 14px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .nav-links a:hover {
+            background: var(--primary-soft);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        /* THEME TOGGLE*/
+        .theme-toggle {
+            cursor: pointer;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            padding: 40px 0;
+            min-height: 70vh;
+        }
+
+  /* PROFESSIONAL FOOTER */
+.site-footer {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 50px 0 20px;
+    font-size: 14px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.footer-logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.footer-text {
+    margin-top: 10px;
+    opacity: 0.8;
+    max-width: 280px;
+}
+
+.site-footer h5 {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.site-footer a {
+    color: var(--text);
+    opacity: 0.85;
+    transition: opacity 0.2s;
+}
+
+.site-footer a:hover {
+    opacity: 1;
+}
+
+.socials {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.socials a:hover {
+    background: var(--primary-soft);
+    transform: translateY(-3px);
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+}
+    </style>
+</head>
+
+<body>
+<nav>
+    <div class="container nav-wrapper">
+        <a href="{% url 'home' %}" class="logo">💰 Finance Tracker</a>
+
+        <div class="nav-links">
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="{% url 'pricing' %}">Pricing</a></li>
+
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'leaderboard' %}">Leaderboard</a></li>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><span style="font-size:13px;">Hi, {{ user.username }}</span></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-btn">Logout</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Login</a></li>
+                    <li><a href="{% url 'register' %}">Register</a></li>
+                {% endif %}
+
+                <li>
+                    <button class="theme-toggle" onclick="toggleTheme()">🌗</button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <h4 class="footer-logo">💰 Finance Tracker</h4>
+            <p class="footer-text">
+                Gamified expense tracking to help you save smarter and stay motivated.
+            </p>
+        </div>
+
+        <div>
+            <h5>Want to know more!</h5>
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'pricing' %}">Pricing</a><br>
+            <a href="{% url 'leaderboard' %}">leaderboard</a><br>
+        </div>
+
+        <div>
+            <h5>Connect with us on:</h5>
+            <div class="socials">
+                <a href="https://www.facebook.com/Sujalkc30" target="_blank" aria-label="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://www.instagram.com/k.c.sujal/" target="_blank" aria-label="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="mailto:kcsujal2878@gmail.com" aria-label="Email">
+                    <i class="fas fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 Sujal K.C. | All Rights Reserved | Made with ❤ in Django by Sujal.
+    </div>
+</footer>
+
+<script>
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('theme',
+            document.body.classList.contains('dark') ? 'dark' : 'light'
+        );
+    }
+
+    // Persist theme
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark');
+    }
+</script>
+</body>
+</html>

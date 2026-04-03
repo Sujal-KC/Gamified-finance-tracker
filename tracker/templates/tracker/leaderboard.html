@@ -1,0 +1,230 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+/* Leaderboard container with softer blue gradient */
+.leaderboard-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #cce0f5, #a3c5f5); 
+    min-height: 100vh;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 30px;
+}
+
+/* Leaderboard card */
+.leaderboard-card {
+    background: #fff;
+    padding: 30px 25px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    width: 100%;
+    max-width: 1000px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.leaderboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+}
+
+.leaderboard-card h1 {
+    text-align: center;
+    font-size: 32px;
+    color: #0d47a1;
+    margin-bottom: 30px;
+    font-weight: 700;
+}
+
+/* Podium section for top 3 */
+.podium-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 25px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.podium {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    background: #f5f5f5;
+    border-radius: 12px;
+    width: 130px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.podium:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.podium .rank {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #0d47a1;
+}
+
+.podium .user {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.podium .savings {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e88e5;
+    margin-bottom: 8px;
+}
+
+.podium .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+}
+
+/* Podium colors */
+.podium-1 { height: 160px; background: linear-gradient(135deg,#ffd700,#ffea00);}
+.podium-2 { height: 130px; background: linear-gradient(135deg,#c0c0c0,#e0e0e0);}
+.podium-3 { height: 110px; background: linear-gradient(135deg,#cd7f32,#d9a066);}
+
+/* Leaderboard table styling */
+.leaderboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    margin-top: 20px;
+    background: #eaf1fb;
+}
+
+.leaderboard-table th {
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 12px 15px;
+    text-align: center;
+}
+
+.leaderboard-table tr {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.leaderboard-table tr:nth-child(even) { background: #f0f7ff; }
+
+.leaderboard-table tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.leaderboard-table td {
+    padding: 12px 15px;
+    text-align: center;
+    font-size: 15px;
+    color: #333;
+}
+
+.leaderboard-table td:first-child { font-weight: 600; font-size: 16px; }
+
+/* Badges styling */
+.badge {
+    display: inline-block;
+    margin: 2px;
+    font-size: 18px;
+    vertical-align: middle;
+}
+
+/* Back button */
+.back-button {
+    display: inline-block;
+    padding: 12px 25px;
+    margin-top: 25px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.back-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    background: linear-gradient(135deg, #1565c0, #1e88e5);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .podium-container { flex-direction: column; gap: 15px; align-items: center; }
+    .podium { width: 100px; }
+    .leaderboard-table th, .leaderboard-table td { font-size: 14px; padding: 10px 8px; }
+}
+</style>
+
+<div class="leaderboard-container">
+    <div class="leaderboard-card">
+        <h1>Leaderboard - Top Savers 🏆</h1>
+
+        <!-- Podium Top 3 -->
+        <div class="podium-container">
+            {% for user in leaderboard|slice:":3" %}
+            <div class="podium {% if forloop.counter == 1 %}podium-1{% elif forloop.counter == 2 %}podium-2{% else %}podium-3{% endif %}">
+                <div class="rank">#{{ forloop.counter }}</div>
+                <div class="user">{{ user.username }}</div>
+                <div class="savings">{{ user.savings_percent }}%</div>
+                <div class="badges">
+                    {% for ua in user.userachievement_set.all %}
+                        <span class="badge">{{ ua.achievement.icon }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Full Leaderboard Table -->
+        <table class="leaderboard-table">
+            <tr>
+                <th>Rank</th>
+                <th>User</th>
+                <th>Savings %</th>
+                <th>Badges</th>
+            </tr>
+            {% for user in leaderboard %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.savings_percent }}%</td>
+                <td>
+                    {% for ua in user.userachievement_set.all %}
+                        <span class="badge">{{ ua.achievement.icon }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No data yet.</td></tr>
+            {% endfor %}
+        </table>
+
+        <!-- Back to Dashboard -->
+        <div style="text-align:center;">
+            <a class="back-button" href="{% url 'dashboard' %}">⬅ Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

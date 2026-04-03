@@ -1,0 +1,340 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+
+{% block title %}Home | Finance Tracker{% endblock %}
+
+{% block content %}
+<style>
+    
+/* Home */
+.hero {
+    background: linear-gradient(135deg, var(--primary-soft), transparent);
+    padding: 80px 40px;
+    border-radius: 24px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    align-items: center;
+    margin-bottom: 100px;
+    overflow: hidden;
+    position: relative;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: rgba(72, 63, 233, 0.1);
+    border-radius: 50%;
+    top: -80px;
+    right: -80px;
+    z-index: 0;
+    transform: rotate(45deg);
+}
+
+.hero h1 {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.15;
+    z-index: 1;
+}
+
+.hero p {
+    margin-top: 20px;
+    font-size: 17px;
+    max-width: 520px;
+    opacity: 0.9;
+    z-index: 1;
+}
+
+.hero img {
+    width: 100%;
+    max-width: 440px;
+    justify-self: center;
+    animation: float 4s ease-in-out infinite;
+    z-index: 1;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* BUTTONS */
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: inline-block;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(79,70,229,0.35);
+}
+
+.btn-secondary {
+    border: 1px solid var(--border);
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background 0.25s, transform 0.25s;
+}
+
+.btn-secondary:hover {
+    background: var(--primary-soft);
+    transform: translateY(-3px);
+}
+
+/* FEATURE CARDS */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 26px;
+    margin-bottom: 100px;
+}
+
+.feature-card {
+    background: var(--card);
+    padding: 28px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.12);
+}
+
+.feature-card h3 {
+    margin-top: 14px;
+    font-size: 18px;
+}
+
+.feature-card p {
+    margin-top: 8px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* HOW IT WORKS FULL WIDTH */
+.how-it-works {
+    background: var(--primary-soft);
+    padding: 80px 0;
+    border-radius: 28px;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 60px;
+}
+
+.work-step {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 30px 40px;
+    margin-bottom: 40px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.work-step:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.step-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+}
+
+.step-text h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.step-text p {
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+/* Reverse for alternating layout */
+.work-step.reverse {
+    flex-direction: row-reverse;
+}
+
+/* CTA */
+.cta {
+    background: linear-gradient(135deg, var(--primary), #8385df);
+    color: white;
+    padding: 60px 30px;
+    border-radius: 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    top: -60px;
+    left: -60px;
+    z-index: 0;
+}
+
+.cta h2 {
+    font-size: 32px;
+    font-weight: 700;
+    z-index: 1;
+    position: relative;
+}
+
+.cta p {
+    margin-top: 12px;
+    z-index: 1;
+    position: relative;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .hero img {
+        margin-top: 30px;
+    }
+
+    .work-step, .work-step.reverse {
+        flex-direction: column;
+        text-align: center;
+    }
+    .step-icon {
+        margin-bottom: 16px;
+    }
+}
+</style>
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <h1>
+            Turn Saving Money<br>
+            into a <span style="color:var(--primary);">Winning Game</span>
+        </h1>
+
+        <p>
+            Track expenses, increase your saving percentage,
+            unlock achievements, and climb the leaderboard.
+        </p>
+
+        <div style="margin-top:28px; display:flex; gap:16px; flex-wrap:wrap;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn-primary">Go to Dashboard →</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn-primary">Start Free</a>
+                <a href="{% url 'login' %}" class="btn-secondary">Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Image -->
+    <img src="{% static 'images/finance-hero.png' %}" alt="Finance Illustration">
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+    <div class="feature-card">
+        <div style="font-size:28px;">🎮</div>
+        <h3>Gamified Saving</h3>
+        <p>Achievements triggered based on your saving percentage. We reward habits, not capital.</p>
+    </div>
+
+    <div class="feature-card">
+        <div style="font-size:28px;">📊</div>
+        <h3>Smart Dashboard</h3>
+        <p>Clear insights into spending and progress in a visual dashboard.</p>
+    </div>
+
+    <div class="feature-card">
+        <div style="font-size:28px;">🏆</div>
+        <h3>Leaderboard</h3>
+        <p>See top savers and stay motivated to save more every month.</p>
+    </div>
+
+    <div class="feature-card">
+        <div style="font-size:28px;">🔒</div>
+        <h3>Secure Data</h3>
+        <p>Your financial data stays private and encrypted for your security.</p>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How to get your money into shape 💰</h2>
+
+        <div class="work-step">
+            <div class="step-icon">📝</div>
+            <div class="step-text">
+                <h3>1️⃣ Add expenses</h3>
+                <p>Quickly log your daily spending. Track where every penny goes and stay in control of your budget.</p>
+            </div>
+        </div>
+
+        <div class="work-step reverse">
+            <div class="step-icon">💡</div>
+            <div class="step-text">
+                <h3>2️⃣ Improve savings</h3>
+                <p>Analyze your spending patterns and find ways to save more. Our dashboard gives actionable insights.</p>
+            </div>
+        </div>
+
+        <div class="work-step">
+            <div class="step-icon">🏆</div>
+            <div class="step-text">
+                <h3>3️⃣ Unlock achievements</h3>
+                <p>Reach milestones and earn rewards. Gamification keeps you motivated and makes saving fun.</p>
+            </div>
+        </div>
+
+        <div class="work-step reverse">
+            <div class="step-icon">📈</div>
+            <div class="step-text">
+                <h3>4️⃣ Rank higher</h3>
+                <p>Compare with other savers on the leaderboard. See your progress, celebrate wins, and stay motivated.</p>
+            </div>
+        </div>
+    </div>
+</section>
+<br>
+
+<!-- CTA -->
+<section class="cta">
+    <h2>Ready to play the money game? 🚀</h2>
+    <p>Build better habits and enjoy saving with gamified finance tracking.</p><br>
+
+    {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn-primary">Create Free Account</a>
+    {% endif %}
+</section>
+
+{% endblock %}

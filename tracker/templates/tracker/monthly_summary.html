@@ -1,0 +1,357 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+/* Full-page gradient background */
+.summary-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-sizing: border-box;
+    border-radius: 30px;
+}
+
+/* Main card */
+.summary-card {
+    background: #ffffff;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 1000px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+}
+
+.summary-card h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #333;
+    text-align: center;
+}
+
+.summary-card .month-info {
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* Stats boxes */
+.summary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 40px;
+}
+
+.stat-box {
+    flex: 1 1 30%;
+    background: #f5f5f5;
+    margin: 10px;
+    padding: 25px 15px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+    cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-box span {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 8px;
+    color: #2575fc;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Category breakdown cards */
+.category-section {
+    margin-bottom: 40px;
+}
+
+.category-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: flex-start;
+}
+
+.category-card {
+    flex: 1 1 150px;
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.category-card .cat-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: #333;
+}
+
+.category-card .cat-value {
+    font-weight: 700;
+    font-size: 20px;
+    margin-top: 5px;
+    color: #f44336;
+}
+
+/* Full width bar chart */
+.chart-section {
+    margin-bottom: 40px;
+}
+
+.chart-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.chart-box {
+    background: #f5f5f5;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.chart-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Pie chart with side description */
+.pie-chart-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.pie-chart-box {
+    flex: 1 1 250px;
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.pie-legend {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pie-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: #333;
+}
+
+.pie-color-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+/* Back button */
+.back-button {
+    display: inline-block;
+    padding: 14px 25px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(135deg, #2575fc, #6a11cb);
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.back-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stat-box, .chart-box {
+        flex: 1 1 100%;
+    }
+    .category-card {
+        flex: 1 1 45%;
+    }
+    .pie-chart-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .pie-legend {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+</style>
+
+<div class="summary-container">
+    <div class="summary-card">
+        <h2>Monthly Summary 📊</h2>
+        <div class="month-info">Month: {{ month }} / {{ year }}</div>
+
+        <!-- Stats Boxes -->
+        <div class="summary-stats">
+            <div class="stat-box">
+                Income
+                <span>{{ monthly_income|floatformat:2 }}</span>
+            </div>
+            <div class="stat-box">
+                Expenses
+                <span>{{ total_expense|floatformat:2 }}</span>
+            </div>
+            <div class="stat-box">
+                Savings
+                <span>{{ savings|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="category-section">
+            <h3 style="margin-bottom:15px;">Category Breakdown</h3>
+            <div class="category-grid">
+                {% for row in category_data %}
+                <div class="category-card">
+                    <div class="cat-name">{{ row.category }}</div>
+                    <div class="cat-value">{{ row.total|floatformat:2 }}</div>
+                </div>
+                {% empty %}
+                <p style="color:#555;">No expenses this month</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="chart-section">
+            <div class="chart-title">Monthly Expenses Overview</div>
+            <div class="chart-box">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+<!-- Pie Chart -->
+<div class="chart-section">
+    <div class="chart-title">Spending by Category</div>
+    {% if pie_values %}
+    <div class="pie-chart-container" style="flex-direction: row-reverse;">
+        <!-- Pie chart on the right -->
+        <div class="pie-chart-box">
+            <canvas id="categoryPieChart"></canvas>
+        </div>
+
+        <!-- Labels on the left -->
+        <div class="pie-legend">
+            {% for label in pie_labels %}
+            <div class="pie-legend-item">
+                <div class="pie-color-box" style="background-color: 
+                    {% if forloop.counter0 == 0 %}#2575fc
+                    {% elif forloop.counter0 == 1 %}#6a11cb
+                    {% elif forloop.counter0 == 2 %}#f44336
+                    {% elif forloop.counter0 == 3 %}#ff9800
+                    {% else %}#4caf50
+                    {% endif %};
+                "></div>
+                {{ label }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <p style="text-align:center; color:#555;">No expenses to show.</p>
+    {% endif %}
+</div>
+
+        <!-- Back to Dashboard Button -->
+        <div style="text-align:center; margin-top:20px;">
+            <a class="back-button" href="{% url 'dashboard' %}">⬅ Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+new Chart(document.getElementById("monthlyChart"), {
+    type: "bar",
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: "Amount",
+            data: {{ values|safe }},
+            backgroundColor: 'rgba(37, 117, 252, 0.7)',
+            borderColor: 'rgba(37, 117, 252, 1)',
+            borderWidth: 1,
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+        },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+{% if pie_values %}
+const pieColors = ['#2575fc', '#6a11cb', '#f44336', '#ff9800', '#4caf50'];
+new Chart(document.getElementById("categoryPieChart"), {
+    type: "pie",
+    data: {
+        labels: {{ pie_labels|safe }},
+        datasets: [{
+            data: {{ pie_values|safe }},
+            backgroundColor: pieColors
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

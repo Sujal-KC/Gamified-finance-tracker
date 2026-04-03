@@ -1,0 +1,138 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+    /* Center the register card */
+    /* Center the register card with full background */
+    .register-container {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     min-height: 100vh; /* Make it full viewport height */
+     width: 100%;       /* Ensure full width */
+     background: linear-gradient(135deg, #6a11cb, #2575fc);
+     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+     padding: 20px;     /* Optional: adds some spacing for smaller screens */
+     box-sizing: border-box;
+     border-radius: 30px;
+    }
+
+    /* Card style for register */
+    .register-card {
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 15px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        width: 400px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .register-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .register-card h2 {
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 28px;
+    }
+
+    .register-card p.message {
+        color: #e74c3c;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    /* Input fields */
+    .register-card input[type="text"],
+    .register-card input[type="email"],
+    .register-card input[type="password"] {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .register-card input[type="text"]:focus,
+    .register-card input[type="email"]:focus,
+    .register-card input[type="password"]:focus {
+        border-color: #2575fc;
+    }
+
+    /* Button styling */
+    .register-card button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 8px;
+        background: #2575fc;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    .register-card button:hover {
+        background: #6a11cb;
+        transform: scale(1.05);
+    }
+
+    /* Gamified accent */
+    .register-card .emoji {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    /* Small link under form */
+    .register-card .login-link {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .register-card .login-link a {
+        color: #2575fc;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+
+    .register-card .login-link a:hover {
+        color: #6a11cb;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="emoji">🤑</div>
+        <h2>Register</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="email" name="email" placeholder="Email (optional)">
+            <input type="password" name="password1" placeholder="Password" required>
+            <input type="password" name="password2" placeholder="Confirm Password" required>
+            <button type="submit">Register</button>
+        </form>
+
+        <p class="login-link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

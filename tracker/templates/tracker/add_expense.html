@@ -1,0 +1,185 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<style>
+    /* Full-page gradient background */
+    .expense-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        width: 100%;
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        box-sizing: border-box;
+        border-radius: 28px;
+    }
+
+    /* Card style */
+    .expense-card {
+        background: #ffffff;
+        padding: 50px 35px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        width: 420px;
+        max-width: 95%;
+        text-align: center;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .expense-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
+
+    .expense-card h2 {
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 30px;
+        font-weight: 600;
+    }
+
+    /* Inputs */
+    .expense-card input[type="number"],
+    .expense-card input[type="date"],
+    .expense-card input[type="text"],
+    .expense-card select {
+        width: 100%;
+        padding: 14px 18px;
+        margin: 12px 0;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .expense-card input:focus,
+    .expense-card select:focus {
+        border-color: #2575fc;
+        box-shadow: 0 0 8px rgba(37, 117, 252, 0.3);
+    }
+
+    .expense-card select {
+        appearance: none;
+        background: url('data:image/svg+xml;utf8,<svg fill="%23333" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 14px center;
+        background-size: 16px;
+    }
+
+    /* Button styling */
+    .expense-card button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2575fc, #6a11cb);
+        color: white;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    .expense-card button:hover {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        transform: scale(1.05);
+    }
+
+    /* Back link styling */
+    .expense-card .back-link {
+        margin-top: 18px;
+        display: inline-block;
+        font-size: 14px;
+        color: #555;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .expense-card .back-link:hover {
+        color: #2575fc;
+    }
+
+    /* Emoji accent */
+    .expense-card .emoji {
+        font-size: 50px;
+        margin-bottom: 20px;
+    }
+
+    /* Messages styling */
+    #messages-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .message {
+        padding: 12px 20px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        opacity: 0.95;
+        min-width: 220px;
+        text-align: center;
+    }
+    .success { background-color: #4caf50; }
+    .error { background-color: #f44336; }
+    .info { background-color: #2196f3; }
+    .warning { background-color: #ff9800; }
+</style>
+
+<div class="expense-container">
+    <div class="expense-card">
+        <div class="emoji">📝</div>
+        <h2>Add New Expense</h2>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div id="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="number" step="0.01" name="amount" placeholder="Amount" required>
+            
+            <select name="category" required>
+                <option value="">-- Select Category --</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Rent">Rent</option>
+                <option value="Study">Study</option>
+                <option value="Other">Other</option>
+            </select>
+            
+            <input type="date" name="date" required>
+            <input type="text" name="note" placeholder="Add a note (optional)">
+            
+            <button type="submit">Add Expense</button>
+        </form>
+
+        <a class="back-link" href="{% url 'dashboard' %}">⬅ Back to Dashboard</a>
+    </div>
+</div>
+
+<!-- JS to auto-fade messages -->
+<script>
+const messages = document.querySelectorAll('#messages-container .message');
+messages.forEach(msg => {
+    setTimeout(() => {
+        msg.style.transition = "opacity 1s, transform 1s";
+        msg.style.opacity = 0;
+        msg.style.transform = "translateX(100%)";
+    }, 4000);
+});
+</script>
+
+{% endblock %}
